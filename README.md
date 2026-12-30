@@ -20,7 +20,31 @@
 
 ## 安装
 
-需要 DSH Web profile（本插件声明 `engines.dsh: ^0.4.0-rc.2`）以及 PATH 上的 `codex` CLI。
+需要 DSH Web profile（本插件声明 `engines.dsh: ^0.4.0-rc.2`，Node.js >= 22.19）以及 PATH 上已登录的 `codex` CLI。
+
+### 通过 DSH 导入（推荐）
+
+DSH 的 **Plugins → Add plugin → Install third-party plugin** 原生支持 npm 包、Git 仓库和本地目录。本插件未发布到 npm，直接填 GitHub 仓库地址即可：
+
+1. 打开 DSH 的 **Plugins** 页面。
+2. 点击 **Add plugin**（添加插件）→ **Install third-party plugin**。
+3. 来源填入：
+
+   ```text
+   https://github.com/lllszzz/dsh-codex-sessions
+   ```
+
+4. 安装并启用（enabled），然后刷新 DSH 页面；左侧栏会出现 **Codex 会话**。
+
+等价的命令行安装（已在一个全新的隔离 profile 中验证过从 GitHub 拉取、加入 bundle 并生效）：
+
+```bash
+dsh plugin --profile web add -w https://github.com/lllszzz/dsh-codex-sessions
+```
+
+### 本地开发安装
+
+从仓库克隆后以本地目录方式安装：
 
 ```bash
 git clone https://github.com/lllszzz/dsh-codex-sessions.git
