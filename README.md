@@ -1,50 +1,52 @@
+**English** | [简体中文](README.zh-CN.md)
+
 # dsh-codex-sessions
 
-在 DSH Web 界面里管理**本机**的 Codex 会话，并让 DSH Agent 通过工具并行调度多个 Codex 会话。
+Manage **local** Codex sessions from the DSH Web UI, and let the DSH agent orchestrate multiple Codex sessions in parallel through tools.
 
-仓库：<https://github.com/lllszzz/dsh-codex-sessions>
+Repository: <https://github.com/lllszzz/dsh-codex-sessions>
 
-## 功能
+## Features
 
-| 入口 | 内容 |
+| Entry point | What it does |
 |---|---|
-| 左侧栏 **Codex 会话** | 会话列表、搜索、状态、分层的对话转录（用户消息 / Codex 回答 / 可折叠执行过程）、实时输出、发送/追问、新建会话、中断、审批、广播 |
-| 工具 `codex_session_list` | 列出本机 Codex 会话（完整 thread id、标题、cwd、模型、状态） |
-| 工具 `codex_session_read` | 读取会话最近若干轮、实时输出与待审批提示；默认保留所有用户/回答消息，`full=true` 可取完整执行过程 |
-| 工具 `codex_session_send` | 向一个或多个会话并发发送消息；`waitMs` 可等待并取回结果 |
-| 工具 `codex_session_start` | 在指定目录新建 Codex 会话并发送第一条消息 |
-| 工具 `codex_session_wait` | 等待一个或多个会话结束当前轮次并返回最新回复 |
-| 工具 `codex_session_interrupt` | 中断会话当前正在运行的轮次 |
+| Sidebar **Codex sessions** | Session list, search, status, layered transcript (user messages / Codex answers / collapsible process), live output, sending and follow-ups, new sessions, interrupt, approvals, broadcast |
+| Tool `codex_session_list` | List local Codex sessions (full thread id, title, cwd, model, state) |
+| Tool `codex_session_read` | Read recent turns, live output, and pending approvals; user/answer messages are always kept, and `full=true` returns the complete process |
+| Tool `codex_session_send` | Send messages to one or more sessions concurrently; `waitMs` waits for and returns results |
+| Tool `codex_session_start` | Start a new Codex session in a chosen directory with a first message |
+| Tool `codex_session_wait` | Wait for one or more sessions to finish their current turn and return the latest replies |
+| Tool `codex_session_interrupt` | Interrupt the currently running turn of a session |
 
-审批提示只能由用户在页面的 Approve 卡片中处理，工具不会代替用户批准任何 Codex 操作。
+Approval prompts can only be answered by you in the page's approval cards; the tools never approve Codex actions on your behalf.
 
-## 安装
+## Installation
 
-需要 DSH Web profile（本插件声明 `engines.dsh: ^0.4.0-rc.2`，Node.js >= 22.19）以及 PATH 上已登录的 `codex` CLI。
+Requirements: a DSH Web profile (this plugin declares `engines.dsh: ^0.4.0-rc.2`, Node.js >= 22.19) and a logged-in `codex` CLI on `PATH`.
 
-### 通过 DSH 导入（推荐）
+### Install through DSH (recommended)
 
-DSH 的 **Plugins → Add plugin → Install third-party plugin** 原生支持 npm 包、Git 仓库和本地目录。本插件未发布到 npm，直接填 GitHub 仓库地址即可：
+DSH's **Plugins → Add plugin → Install third-party plugin** natively supports npm packages, Git repositories, and local directories. This plugin is not published to npm, so use the GitHub repository URL:
 
-1. 打开 DSH 的 **Plugins** 页面。
-2. 点击 **Add plugin**（添加插件）→ **Install third-party plugin**。
-3. 来源填入：
+1. Open the **Plugins** page in DSH.
+2. Click **Add plugin** → **Install third-party plugin**.
+3. Enter the source:
 
    ```text
    https://github.com/lllszzz/dsh-codex-sessions
    ```
 
-4. 安装并启用（enabled），然后刷新 DSH 页面；左侧栏会出现 **Codex 会话**。
+4. Install and enable it, then refresh DSH. **Codex sessions** appears in the left sidebar.
 
-等价的命令行安装（已在一个全新的隔离 profile 中验证过从 GitHub 拉取、加入 bundle 并生效）：
+The equivalent CLI install (verified in a fresh isolated profile: it pulls from GitHub, adds the bundle, and activates it):
 
 ```bash
 dsh plugin --profile web add -w https://github.com/lllszzz/dsh-codex-sessions
 ```
 
-### 本地开发安装
+### Local development install
 
-从仓库克隆后以本地目录方式安装：
+Clone the repository and install it as a local directory:
 
 ```bash
 git clone https://github.com/lllszzz/dsh-codex-sessions.git
@@ -52,58 +54,58 @@ cd dsh-codex-sessions
 dsh plugin --profile web add -w file:"$(pwd)"
 ```
 
-也可以在 DSH **Plugins → Add plugin** 中选择这个本地目录。安装后刷新页面，左侧栏会出现 **Codex 会话**。
+You can also select this local directory from **Plugins → Add plugin**. Refresh the page after installing; **Codex sessions** will appear in the left sidebar.
 
-## 使用
+## Usage
 
-### 页面
+### Web panel
 
-1. 点击左侧栏 **Codex 会话**。
-2. 左侧列表选择会话，右侧查看转录与实时输出：你的消息显示在右侧高亮气泡中，Codex 的最终回答单独高亮显示；思考、命令、文件变更、工具调用和中间进度收在可展开的「执行过程」分组里（有回答时默认折叠，运行中默认展开，点标题可切换）。底部输入框发送新消息（Enter 发送，Shift+Enter 换行；Ctrl/Cmd+Enter 也可发送）。
-   如果记录被部分省略，转录顶部会出现「加载完整记录」按钮；点击后会加载最近 100 轮并尽可能显示全部执行过程（上限 5000 项）。
-3. 正在运行时可点 **中断**。
-4. 勾选两个及以上会话后，右侧进入**并行派发**视图：填写一条指令并发送到所有选中会话；下方显示每个会话的结果与状态。
-5. 点 **新建会话**，填写工作目录和第一条消息即可启动新的 Codex 会话。
-6. 有 Codex 审批请求时，会话顶部会出现审批卡片：**允许一次**、**本会话内允许**、**拒绝**。这是用户专属操作。
+1. Click **Codex sessions** in the left sidebar.
+2. Pick a session on the left and read the transcript and live output on the right: your messages appear as highlighted bubbles on the right, while Codex's final reply gets its own highlighted card. Reasoning, commands, file changes, tool calls, and intermediate progress are grouped under an expandable **Process** section (collapsed by default when an answer exists, expanded while work is running, and toggled by clicking its header). Send with Enter; use Shift+Enter for a new line (Ctrl/Cmd+Enter also sends).
+   If part of the record was omitted, a **Load full transcript** button appears at the top; it loads the latest 100 turns and up to 5000 items.
+3. Click **Interrupt** while a turn is running.
+4. Select two or more sessions to open **parallel dispatch**: write one instruction and send it to every selected session, with per-session results and state below.
+5. Click **New session**, enter a working directory and first message, and start a new Codex session.
+6. When Codex requests approval, an approval card appears at the top of the session: **Allow once**, **Allow for session**, or **Deny**. This is a user-only action.
 
-### 让 DSH Agent 并行调度
+### Let the DSH agent run sessions in parallel
 
-对 DSH 说，例如：
+Ask DSH, for example:
 
-> 用 Codex 会话并行检查三个模块：先列出会话，分别给 A、B、C 发任务，等待它们完成，再把结果汇总并互相追问。
+> Use Codex sessions to check three modules in parallel: list the sessions first, send tasks to A, B, and C, wait for them to finish, then summarize the results and follow up across them.
 
-Agent 会先用 `codex_session_list` 发现会话，用 `codex_session_send` 的 `targets` 并发派发（可带 `waitMs`），再用 `codex_session_read` / `codex_session_wait` 收集结果，并用后续 `codex_session_send` 在会话之间转发结论，实现互相配合。给每个会话的 brief 应自包含；需要共享中间产物时，建议约定同一个文件路径或目录。
+The agent discovers sessions with `codex_session_list`, dispatches concurrently through `codex_session_send` (`targets`, optionally with `waitMs`), collects results with `codex_session_read` / `codex_session_wait`, and exchanges findings with follow-up `codex_session_send` calls. Give each session a self-contained brief; when sessions need to share intermediate artifacts, agree on a common file path or directory.
 
-## 配置
+## Configuration
 
-在 profile 的 `cordis.patch.yml` 中覆盖 `codex-sessions` 行的 `config`：
+Override the `config` of the `codex-sessions` row in the profile's `cordis.patch.yml`:
 
-| 键 | 默认 | 说明 |
+| Key | Default | Description |
 |---|---|---|
-| `codexPath` | `codex` | stdio 回退时使用的 Codex CLI；裸命令名走 PATH（daemon 模式不启动它） |
-| `maxSessions` | `100` | 会话列表上限（1–100；Codex 列表单页上限） |
-| `readTurns` | `20` | 页面/工具默认读取的最近轮数（1–100） |
-| `requestTimeoutMs` | `30000` | 单次 app-server RPC 超时（1s–120s） |
-| `defaultCwd` | 启动 DSH 时的工作目录 | 「新建会话」和工作目录解析的默认值 |
+| `codexPath` | `codex` | Codex CLI used for the stdio fallback; a bare command name resolves through PATH (not started in daemon mode) |
+| `maxSessions` | `100` | Session list limit (1–100; the Codex list page size) |
+| `readTurns` | `20` | Default recent turns read by the page/tools (1–100) |
+| `requestTimeoutMs` | `30000` | Per-request app-server RPC timeout (1s–120s) |
+| `defaultCwd` | host cwd when DSH started | Initial value for **New session** and base directory for relative paths |
 
-## 数据与权限
+## Data and permissions
 
-- Host 端优先连接本机 Codex daemon 的 Unix WebSocket 控制端口（`~/.codex/app-server-control/app-server-control.sock`），这样能直接管理 Codex TUI/其他客户端正在运行的会话；daemon 不可用时才回退为自启 `codex app-server --listen stdio://` 子进程。两种方式都继承当前用户的 `CODEX_HOME` 与 Codex 登录，不读取、不保存、不打印凭据。
-- `/codex-sessions/api/*` 路由要求 DSH 登录，并且只允许 `owner` principal；POST 只接受 `application/json`，并校验同源 `Origin`。
-- 插件不自动审批、不绕过 Codex 沙箱/权限策略；审批决策只来自用户在页面上的点击。
-- 插件只管理本机 Codex 会话；可以新建会话，但不提供删除、归档或修改 Codex 配置，也不连接远端 Codex 主机。
+- The host first connects to the local Codex daemon's Unix WebSocket control socket (`~/.codex/app-server-control/app-server-control.sock`), so it can manage sessions running in Codex TUI or other clients. If the daemon is unavailable, it falls back to spawning `codex app-server --listen stdio://`. Both inherit the current user's `CODEX_HOME` and Codex login; the plugin never reads, stores, or prints credentials.
+- `/codex-sessions/api/*` routes require DSH login and allow only the `owner` principal. POST accepts only `application/json` and validates same-origin `Origin`.
+- The plugin never auto-approves and never bypasses Codex sandbox/permission policies; approval decisions come only from clicks in the page.
+- The plugin manages local Codex sessions only. It can start new sessions, but it does not delete or archive sessions, change Codex config, or connect to remote Codex hosts.
 
-## 已知限制
+## Known limitations
 
-- 优先通过共享 Codex daemon 访问会话，因此通常可以读取、追加消息/steer 或中断 Codex TUI 正在运行的会话。若 daemon 不在运行、插件回退到自启 `codex app-server`，而目标会话仍被其他 Codex 进程持有写锁，恢复/发送可能返回 busy；此时请改用正在运行的 Codex daemon，或先结束该会话。
-- 默认转录最多保留 300 项：**用户消息和 Codex 回答永远保留**；较早的执行过程（思考/命令/工具调用）可能被省略，页面会显示省略提示和「加载完整记录」按钮。全量加载上限为最近 100 轮、最多 5000 项；更早的内容或单条超长输出仍可能被截断，可到 Codex 原会话查看。工具 `codex_session_read` 默认 16k 字符，需要更多请增大 `maxChars`/`turns` 或设置 `full=true`。
-- 审批卡片覆盖当前连接收到的 Codex 命令/文件变更/权限审批请求。工具向用户提问、MCP elicitation 等复杂交互会被立即拒绝并以错误结束，不会挂起 Codex 轮次。
-- 页面实时性依赖轮询（列表 2.5s、当前会话 1.2s），不是逐 token 推送；流式文本在轮询间隔内更新。
-- 待审批提示只在打开「Codex 会话」页面时显示；Agent 工具的结果会提示存在待审批请求，但不会弹出系统级通知。
-- 会话列表每次最多显示最新 100 个会话；更早的会话可在 Codex 原客户端中查看。
-- 不提供跨历史会话的全文搜索，只按标题、预览、cwd、模型和 id 过滤。
+- Sessions are accessed through the shared Codex daemon first, so reading, steering, or interrupting a Codex TUI session normally works. If the daemon is not running and the plugin falls back to its own `codex app-server`, a session still locked by another Codex process may return busy on resume/send; use the running Codex daemon or end that session first.
+- The default transcript budget is 300 items: **user messages and Codex answers are never dropped**. Older process items (reasoning/commands/tool calls) may be omitted with an explicit notice and a **Load full transcript** button. Full loading is capped at the latest 100 turns and 5000 items; even earlier content or very long single outputs may still be truncated, so check the original Codex session. The `codex_session_read` tool defaults to a 16k-character transcript; increase `maxChars`/`turns` or set `full=true` for more.
+- Approval cards cover command/file-change/permission approval requests received on the current connection. Tool user-input questions, MCP elicitation, and similar complex interactions are rejected immediately with an error so Codex turns do not hang.
+- The page updates by polling (2.5s list, 1.2s focused thread), not token-by-token streaming; streaming text updates at the polling interval.
+- Pending approval indicators appear only while the **Codex sessions** page is open. Agent tool results report pending approvals, but there is no system-level notification.
+- The session list shows at most the latest 100 sessions; older sessions remain available in the Codex client.
+- There is no full-text search across historical sessions; filtering covers title, preview, cwd, model, and id.
 
-## 开发与验证
+## Development and verification
 
 ```bash
 npm run check          # node --check for runtime and test files
@@ -111,25 +113,25 @@ npm test               # host harness + manager tests + client tests (no Codex p
 npm run test:live      # real local Codex daemon/stdio smoke; creates and deletes scratch threads
 ```
 
-`tests/client-static.mjs` 使用轻量 React/DOM 模拟环境测试状态与交互逻辑，不等同于浏览器渲染验证；当前环境无法截图或打开鉴权页面，视觉、真实键盘/焦点与桌面标题栏间距仍需在浏览器中确认。
+`tests/client-static.mjs` tests state and interaction logic with a lightweight React/DOM shim; it is not a browser rendering check. Visuals, real keyboard/focus behavior, and desktop title-bar spacing still need to be confirmed in a browser.
 
-内部接口契约在 [CONTRACT.md](./CONTRACT.md)，协议探测记录在 [notes/PROTOCOL.md](./notes/PROTOCOL.md)。
+Internal interface contract: [CONTRACT.md](./CONTRACT.md). Protocol probe notes: [notes/PROTOCOL.md](./notes/PROTOCOL.md).
 
-## 仓库结构
+## Repository layout
 
 ```text
-index.js                Host 插件：HTTP 路由、Agent 工具、配置与错误映射
-client.js               Web UI：侧边栏入口 + React 面板（无构建步骤）
-lib/codex-manager.js    Codex app-server 管理：线程、轮次、实时输出、审批
-lib/ws-unix-client.js   无依赖 WebSocket-over-Unix 客户端（连接共享 daemon）
-cordis.patch.yml        DSH bundle patch（安装时插入插件行）
-locale/                 插件页标题与描述（zh / en）
-icon.svg                插件图标
-tests/                  离线单测、模拟 UI 测试、真实集成 smoke
-notes/                  协议探测、UX 评审与开发记录（历史快照）
-CONTRACT.md             内部分层、接口与数据形状契约
+index.js                Host plugin: HTTP routes, agent tools, config, error mapping
+client.js               Web UI: sidebar entry + React panel (no build step)
+lib/codex-manager.js    Codex app-server manager: threads, turns, live output, approvals
+lib/ws-unix-client.js   Dependency-free WebSocket-over-Unix client for the shared daemon
+cordis.patch.yml        DSH bundle patch (inserts the plugin row on install)
+locale/                 Plugin page title and description (zh / en)
+icon.svg                Plugin icon
+tests/                  Offline unit tests, mocked UI tests, live integration smoke
+notes/                  Protocol probe, UX review, and development notes (historical)
+CONTRACT.md             Internal layers, interfaces, and data-shape contract
 ```
 
 ## License
 
-MIT，见 [LICENSE](./LICENSE)。
+MIT; see [LICENSE](./LICENSE).
