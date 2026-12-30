@@ -1,0 +1,15 @@
+# dsh-codex-sessions bundle: a Codex session manager panel plus agent tools.
+#
+# Config keys are validated at load (StandardSchemaV1 Config) and again when
+# the Host plugin activates. `codexPath` is resolved through PATH when it is a
+# bare command name; it is used only by the stdio fallback. `defaultCwd` is
+# only the initial value in the "New session" form; it defaults to the Host's
+# cwd.
+- insert:
+    - id: codex-sessions
+      name: 'dsh-codex-sessions'
+      config:
+        codexPath: codex
+        maxSessions: 100
+        readTurns: 20
+        requestTimeoutMs: 30000

@@ -1,0 +1,62 @@
+{
+  "name": "dsh-codex-sessions",
+  "version": "0.1.0",
+  "description": "View and drive local Codex sessions from DSH, including parallel dispatch across multiple sessions.",
+  "type": "module",
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check lib/codex-manager.js && node --check lib/ws-unix-client.js && node --check tests/host-harness.mjs && node --check tests/client-static.mjs && node --check tests/live-smoke.mjs && node --check tests/codex-manager.test.mjs && node --check tests/fake-codex-server.mjs && node --check notes/probe.mjs",
+    "test": "node tests/host-harness.mjs && node --test tests/codex-manager.test.mjs && node tests/client-static.mjs",
+    "test:live": "node tests/live-smoke.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": "^0.4.0-rc.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lllszzz/dsh-codex-sessions.git"
+  },
+  "homepage": "https://github.com/lllszzz/dsh-codex-sessions#readme",
+  "bugs": {
+    "url": "https://github.com/lllszzz/dsh-codex-sessions/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "codex",
+    "openai-codex"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  },
+  "icon": "./icon.svg",
+  "license": "MIT"
+}

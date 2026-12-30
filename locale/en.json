@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex sessions",
+    "description": "View and drive local Codex sessions from DSH. Open Codex sessions in the left sidebar to read a session's turns, send a message or follow-up, start a new session in a chosen folder, interrupt a running turn, answer Codex approval prompts, or select several sessions and broadcast one instruction to run them in parallel. The agent can use the same operations through codex_session_* tools; approval prompts are answered only by you in this page. Requires the codex CLI on this machine and uses your existing Codex login and configuration. It manages this machine's sessions only and does not delete or archive them."
+  }
+}
